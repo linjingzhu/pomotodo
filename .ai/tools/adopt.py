@@ -39,6 +39,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 # The checker owns the definition of a file a repository owns. Copying by one
@@ -52,6 +53,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_policy_set import (  # noqa: E402
     INSTANCE_PATHS, LOCK, digest, is_instance, parse_front_matter, read_lock, removable,
 )
+
+import policy_modules
+import resolve_skills
 
 SET_ROOT = Path(__file__).resolve().parents[2]
 
@@ -183,7 +187,7 @@ SET_HOME_MARKER = Path("LESSONS_FROM_PRACTICE.md")
 DENYLIST = Path(".ai/tools/portability-denylist.txt")
 # The set's own front page title. Matching it is a heuristic, and the only
 # thing it decides is whether to print a warning — never whether to delete.
-SET_README_TITLE = "# ai-dev-rule"
+SET_README_TITLE = "# AI Chancellor"
 
 
 def finish_template_copy(target: Path, name: str | None) -> list[str]:
@@ -245,12 +249,37 @@ def owned_by_the_target(directory: str, names: list[str]) -> list[str]:
     here = Path(directory).relative_to(SET_ROOT)
     return [
         n for n in names
-        if n == "__pycache__" or n.endswith(".pyc")
+        if n == "__pycache__" or n.endswith(".pyc") or (here / n).as_posix() == policy_modules.CATALOG
         or (n != ".gitkeep" and is_instance((here / n).as_posix()))
     ]
 
 
-def copy_set(target: Path) -> list[str]:
+def selected_catalog(target: Path, modules: list[str] | None) -> str:
+    if modules is None:
+        modules = resolve_skills.selection(target, resolve_skills.read_project(target))["modules"]
+    return policy_modules.render(SET_ROOT, modules)
+
+
+def write_catalog(path: Path, catalog: str) -> None:
+    policy_modules.check_path(path)
+    with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
+        staged = Path(tmp) / path.name
+        staged.write_bytes(catalog.encode())
+        staged.replace(path)
+
+
+def copy_set(target: Path, *, modules: list[str] | None = None) -> list[str]:
+    # Choose from the real checkout before copying anything. A subscription
+    # stage contains only the policy files, so the caller supplies its choice.
+    path = target / policy_modules.CATALOG
+    policy_modules.check_path(path)
+    catalog = selected_catalog(target, modules)
+    if path.exists():
+        receipt = target / LOCK
+        entries = read_lock(receipt.read_text(encoding="utf-8"))[1] if receipt.is_file() else {}
+        current = path.read_bytes()
+        if entries.get(policy_modules.CATALOG) != digest(current) and current != catalog.encode():
+            raise ValueError("preserve modified or project-owned policy catalog before upgrading")
     copied: list[str] = []
     for name in TRAVELS:
         source = SET_ROOT / name
@@ -261,6 +290,7 @@ def copy_set(target: Path) -> list[str]:
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, destination)
         copied.append(name)
+    write_catalog(path, catalog)
     return copied
 
 
@@ -517,7 +547,7 @@ def write_lock(target: Path, in_place: bool = False, removed: frozenset[str] = f
         *(f"removed: {name}" for name in gone),
         *(f"kept: {name}" for name in kept),
     ]
-    (target / LOCK).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (target / LOCK).write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     return len(names)
 
 
@@ -542,7 +572,7 @@ def locked_state(target: Path) -> tuple[list[str], frozenset[str]] | None:
     return edited, frozenset(removed)
 
 
-def upgrade(target: Path, refresh_capabilities: bool = False) -> tuple[list[str], list[str], str, str, list[str], list[str], bool]:
+def upgrade(target: Path, refresh_capabilities: bool = False, *, modules: list[str] | None = None) -> tuple[list[str], list[str], str, str, list[str], list[str], bool]:
     """Refresh the set in a repository that already adopted it.
 
     Adoption and upgrade differ in one thing that matters: an upgrade runs
@@ -568,10 +598,11 @@ def upgrade(target: Path, refresh_capabilities: bool = False) -> tuple[list[str]
         if (target / name).is_file()
     }
     before = set_version(target)
+    policy_modules.check_path(target / policy_modules.CATALOG)
     state = locked_state(target)
     edited, removed = state if state else (local_edits(target), frozenset())
 
-    copy_set(target)
+    copy_set(target, modules=modules)
     written, kept = copy_capabilities(target, removed)
 
     if refresh_capabilities:
@@ -701,6 +732,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.from_template:
         if args.into:
             raise SystemExit("--from-template works in place; drop --into.")
+        # A fresh template contains all modules. An existing receipt must stay intact.
+        if (target / SET_HOME_MARKER).is_file() and not (target / LOCK).exists():
+            write_catalog(target / policy_modules.CATALOG, selected_catalog(target, None))
         for note in finish_template_copy(target, args.name):
             print(note)
         print()
@@ -760,4 +794,10 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    if sys.platform == "win32":
+        sys.stdout.reconfigure(encoding="utf-8")
+        sys.stderr.reconfigure(encoding="utf-8")
+    try:
+        sys.exit(main())
+    except (OSError, ValueError) as exc:
+        raise SystemExit(str(exc)) from exc

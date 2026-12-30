@@ -1,13 +1,31 @@
 ---
 doc_id: ai-tools
-version: 2.10.0
+version: 2.14.0
 canonical_path: .ai/tools/README.md
-updated: 2026-11-06
+updated: 2026-12-29
 ---
 
 # Tools
 
 Structural guards over the policy set.
+
+For local strategy feedback in an adopted checkout on POSIX with Python
+3.11+, run the following only within the owner's authorized scope.
+
+```sh
+python3 -I .ai/tools/feedback.py enable OWNER/REPO
+python3 -I .ai/tools/feedback.py record --scope routing --outcome missed
+python3 -I .ai/tools/feedback.py disable
+```
+
+The middle line is an example. Use a verified outcome from benefit, neutral,
+missed, unnecessary or regression. The scope can be routing, planning,
+implementation, verification, delivery, review or a registered skill key.
+Optional `--minutes` and `--rework` take measured whole numbers. Records stay
+under the ignored local feedback directory in .ai/reports. Never force-add
+it to Git. The tool checks structure, not the truth of a claim or ownership
+of a repository. Disabling withdraws the project from the next successful
+local scan and keeps the files for possible reactivation. No upload occurs.
 
 ```bash
 python3 .ai/tools/check_policy_set.py        # the checks
@@ -15,22 +33,42 @@ python3 .ai/tools/test_check_policy_set.py   # prove each one fails on purpose
 python3 .ai/tools/adopt.py --into <repo>     # start a repository from this set
 python3 .ai/tools/adopt.py --from-template   # finish a "Use this template" repo
 python3 .ai/tools/adopt.py --upgrade --into <repo>   # move an adopter to this version
-python3 .ai/tools/propagate.py --clones <dir>       # at the set's home: send a release to every subscriber
+python3 .ai/tools/propagate.py --clones <dir>       # at home, prepare updates for the legacy list
 python3 .ai/tools/test_adopt.py              # prove an adopted repo starts green
+python3 .ai/tools/resolve_skills.py list     # show configured providers and overrides
+python3 .ai/tools/resolve_skills.py plan --intent mechanics --explain
+python3 .ai/tools/test_skills.py             # check routing and ownership
 ```
 
-**The checks and the two test suites run in a repository that adopted the
+The resolver's plain stage result remains a list. With `--explain` it
+includes routes, skipped skills, matching guidance, missing modules and
+project evidence. `list` includes policy tags and the raw project choices.
+The resolver never installs or invokes a provider.
+
+Detection uses fixed filenames and recognized runtime dependencies, HTML,
+platform markers and Markdown content. It checks the root, common app
+folders and up to 64 entries per apps or packages group. Reads are bounded
+to 128 KiB per file. HTML may use a prefix. Unsupported file APIs, sparse
+checkouts, unusual layouts and oversized manifests can leave gaps. A hint
+is evidence to check, never an authorization or a full project inventory.
+
+Adoption and upgrades render the selected subset of `.ai/policies.toml`
+from the trusted home. The lock records those bytes. When a newly selected
+module is absent, refresh from home. Keep manual choices in the project
+settings. Never edit the generated catalog in a subscriber.
+
+**The checks and the three test suites run in a repository that adopted the
 set, and pass there.** `propagate.py` and `adopt.py --into` / `--upgrade` run
 from the set's home toward other repositories — `--upgrade` and a bare
 `adopt.py` refuse the home itself — and `--from-template` runs in place, in a
-copy made with "Use this template". Run the two test suites in an adopter too: they are how that repository learns
+copy made with "Use this template". Run the three test suites in an adopter too: they are how that repository learns
 whether its own copy of the checks works. They are the only thing that ever
 did. The one defect they found there — a guard passing while broken in every
 adopter — could not appear at the set's home, where they had always been run.
 
 A few tests exercise something that exists only at the set's home: that the
 set still ships its capabilities, and GitHub's "Use this template". Each is
-listed once, with its reason, in `NEEDS_THE_SETS_HOME` at the top of its suite.
+listed once, with its reason, in `NEEDS_THE_SETS_HOME` or on the routing test that requires both harnesses.
 In an adopter each is skipped and prints that reason; at the set's home none
 is skipped. A test belongs in that list only for a reason it cannot run
 elsewhere, never to make a suite pass.
@@ -60,9 +98,14 @@ prints `[SKIP]` and why, and does not count as passed.
 | project context | Does the filled-in `.ai/PROJECT_CONTEXT.md` carry every fact the set reads by name, with no placeholder or template line left — and, where no instance exists, does the template still declare every key? |
 | document versions | Where the set lives: has every policy document whose text changed since the previous release been bumped, exactly once? |
 | subscribed copy | In an adopter with `.ai/set.lock`: does every file the lock names still hold what the set delivered? A tree holding both the home marker and a lock fails: it is an unfinished template copy, not the set. |
+| skill routing | Does the registry parse, with valid modes, stages, provider lists, fallback files and compatible project overrides? |
 | capability definitions | Does every committed capability carry a `name` matching its file (agent) or folder (skill), and a non-empty `description`? Does each native Codex agent parse as TOML and include non-empty `developer_instructions`, with valid optional model and sandbox fields? |
 
 ## What they do not answer
+
+- **Skill execution.** The resolver trusts the supplied intent and inventory.
+  It cannot establish whether a provider is installed, whether a user authorized
+  an action, or whether the harness actually loaded it. See `.ai/STRATEGY.md`.
 
 - **Whether a rule is right.** These read structure, not argument.
 - **Whether a section holds the text its heading promises.** The empty-section
@@ -273,6 +316,24 @@ do, so an older copy with the same rules would be named.
 
 ## The subscription
 
+For new projects the Manager uses the trusted home subscription tool to
+write the project-owned .ai/chancellor.toml. The optional declaration has
+exactly one table and four required fields.
+
+```toml
+[subscription]
+source = "linjingzhu/ai-chancellor"
+channel = "stable"
+repository = "owner/example"
+enabled = true
+```
+
+The checker validates structure, source and channel. Only discovery checks
+the named project against GitHub. A declaration is never delivered to another
+project or overwritten by a policy upgrade. Keep an explicit false value to
+suspend updates. Existing policy, project settings and evidence remain
+local. An enabled subscription alone grants no consent to record feedback.
+
 Since 4.0.0 an adopting repository subscribes to the set instead of owning a
 copy of it. Adoption and every upgrade end by writing `.ai/set.lock`: where the
 set came from (`source`), its `version`, the `commit` delivered, and a SHA-256
@@ -311,20 +372,25 @@ every repository would want belongs here, at the set's home.
 
 ## Propagating a release
 
-The set's home lists its subscribers in `.ai/SUBSCRIBERS.md`, an instance file
-that never travels: one `owner/repo  base-branch` line each, inside a fenced
-block, optionally followed by `hold: <why>`. After a release merges,
-`propagate.py --clones <dir>` takes each subscriber's clone from `<dir>/<repo>`,
-cuts `claude/set-<version>` from its base branch, runs `adopt.py --upgrade`, and
-commits. It writes the pull request body beside the clone as `<repo>.pr.md`,
-with the upgrade's report and the check result, and prints one line per
-subscriber: `upgraded`, `current`, `hold`, `no clone` or `failed`.
+The home file `.ai/SUBSCRIBERS.md` retains legacy subscribers, holds and
+exclusions. With no selection, `propagate.py --clones DIR` still uses that
+list. After read-only discovery, pass `--declared OWNER/REPO` once per
+selected declaration to process **only** those projects. Use dedicated,
+trusted clones under DIR named for the repository. Selection verifies the
+GitHub origin and default branch. The fetched base is checked for suspension,
+identity mismatch or malformed declarations before switching branches.
+A held project stays on hold. Discovery alone never triggers delivery.
 
-Before upgrading, it runs a preflight on each subscriber. It reports, without
-changing anything:
+For a declared project the trusted central subscription tool stages the
+upgrade without running the subscriber's checker. Legacy upgrades use
+`adopt.py --upgrade`. Both prepare a local branch `claude/set-<version>`
+and a PR body beside the clone after a successful change. This can reset
+an existing local branch of the same name. Use disposable delivery clones.
+
+For legacy projects without a declaration, the preflight also reports:
 
 - a registered base that is not the remote's default branch, since the
-  repository may have moved. A base that no longer exists fails the fetch, and
+  repository may have moved. Delivery pauses on drift. A deleted base fails the fetch, and
   the line names the default branch to use instead;
 - a base that already fails its own copy of the check. When the upgrade then
   fails as well, the line says the failure was there before the release, so
@@ -383,6 +449,6 @@ locally:
    set was separated from the project that produced it. Replace them with your
    own product and organisation names. An empty denylist makes that check
    vacuous, and the script says so rather than passing quietly.
-2. **Local verification.** Run the check and the two test suites at the top
+2. **Local verification.** Run the check and the three test suites at the top
    of this document before submitting changes. The set no longer ships a GitHub Actions
    workflow or the `--with-ci` adoption option.

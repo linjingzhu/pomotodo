@@ -1,8 +1,8 @@
 ---
 doc_id: ai-harness
-version: 1.4.0
+version: 1.5.0
 canonical_path: .ai/HARNESS.md
-updated: 2026-11-06
+updated: 2026-12-29
 ---
 
 # Operating Harness
@@ -89,7 +89,12 @@ can name and no one else can run.
 A run that changes any of these says so in its report: they alter what every
 later run is allowed to do, which makes them policy, not preference.
 
-The Claude harness ships three such capabilities, and they travel with the set:
+For strategic requests the two entry points are
+`.claude/skills/chancellor/SKILL.md` and `.agents/skills/chancellor/SKILL.md`.
+Both use `.ai/STRATEGY.md`. Their availability never implies access to a
+central checkout or private records.
+
+The Claude harness ships three other capabilities, and they travel with the set:
 `.claude/agents/fast-explorer.md` for breadth-first search whose conclusion is
 worth more than its transcript, `.claude/agents/adversarial-reviewer.md` for
 the independent review `.ai/REVIEW.md` requires, and
@@ -121,8 +126,9 @@ missing information before work starts.
 
 ## Codex capabilities and model routing
 
-Codex enters through `AGENTS.md`, discovers the skill at
-`.agents/skills/auto-dev/SKILL.md`, and discovers the two project agents at
+Codex enters through `AGENTS.md`, discovers the development skill at
+`.agents/skills/auto-dev/SKILL.md`, and discovers the Dispatcher at
+`.codex/agents/dispatcher.toml` and the project agents at
 `.codex/agents/fast-explorer.toml` and
 `.codex/agents/adversarial-reviewer.toml`. Use a Codex release supporting
 standalone agent TOML files. `.agents/skills/auto-dev/agents/openai.yaml` sets

@@ -40,6 +40,65 @@ for wording, examples and ordering that change nothing about what is required.
 
 ---
 
+## 5.0.1 — 2026-12-30
+
+- Restore profile detection and opt-in feedback on Windows using pinned
+  directories and reparse-point checks. Preserve POSIX descriptor checks.
+- Make policy verification and delivery work with Windows UTF-8 output.
+
+## 5.0.0 — 2026-12-30
+
+- Replace mandatory size-based interviews with evidence-based decisions.
+  Reuse prior authorization while retaining owner, safety and release gates.
+- Match the requested deliverable, challenge strategic drift, preserve
+  decision history and iterate only to agreed acceptance criteria.
+- Replace mandatory long chat reports with concise, task-specific updates.
+  Separate task completion from six evidence-based product maturity stages.
+
+## 4.9.0 — 2026-12-29
+
+- Detect web, mobile, game, backend and content work from bounded local
+  signals. Preserve explicit profiles, including an empty selection.
+- Deliver only selected domain guidance alongside the common policy and
+  record its digest. Keep skill profiles and policy choices independent.
+- Explain matches, skipped skills and missing guidance at each stage. Keep
+  provider checks, approval limits and project overrides in force.
+- Block ignored delivery files and unsafe policy catalog replacements.
+
+## 4.8.0 — 2026-12-29
+
+- Let each project declare and suspend its own subscription without a central
+  commit. Preserve the declaration on upgrades and exclude it from copies.
+- Discover declarations on GitHub and in authorized local clones. Preserve
+  legacy coverage, holds and exclusions. Flag incomplete or unverifiable data.
+- Check the fetched declaration before delivery. Keep local feedback opt-in
+  separate and stop collecting or aggregating disabled subscriptions.
+
+## 4.7.1 — 2026-12-29
+
+- Clarify in both entry points and skill descriptions that 승상 addresses
+  the current agent. Select the skill by the task or explicit invocation
+  so a greeting or quoted example stays conversational.
+
+## 4.7.0 — 2026-12-29
+
+- Route requests to subscribe through a staged, local adoption and registry
+  check. Reconcile the delivery list against live GitHub metadata and locks.
+- Add opt-in, structured observations and recurring local comparisons across
+  projects. Keep review decisions and private data outside delivered policy.
+- Point Manager duty 1 to the existing interview rule for new product work.
+
+## 4.6.0 — 2026-12-29
+
+- Add an on-demand strategy role for both harnesses, project-wide review
+  and short explanations at skill use. Keep the owner's data at home.
+- Resolve stage and intent against project profiles and available providers.
+  Preserve project overrides across upgrades. Validate routing at adoption.
+- Support evidence-backed reviews of earlier decisions and external skill
+  intake at home without running imported code.
+- Both entry points direct the Manager to the home README for the owner's
+  chosen title and remit. Adopters keep their own README and roles.
+
 ## 4.5.0 — 2026-11-06
 
 Eleven contradictions found while drawing the rules as a graph, fixed at the

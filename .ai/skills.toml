@@ -1,0 +1,70 @@
+# Provider identifiers are lookups in the active harness, never commands.
+profiles = ["web", "mobile", "game", "backend", "content"]
+
+[skills.product-design]
+mode = "automatic"
+intents = ["ui-design", "flow-change"]
+stages = ["plan"]
+providers = ["product-design:index", "ui-design"]
+fallback = ".ai/UX.md"
+
+[skills.design-audit]
+mode = "automatic"
+intents = ["ui-audit", "flow-change"]
+stages = ["plan", "verify"]
+providers = ["product-design:audit"]
+fallback = ".ai/UX.md"
+
+[skills.image-to-code]
+mode = "automatic"
+intents = ["implement-mockup"]
+stages = ["implement"]
+providers = ["product-design:image-to-code"]
+fallback = ".ai/UX.md"
+
+[skills.debug]
+mode = "automatic"
+intents = ["unknown-failure", "repeated-failure"]
+stages = ["failure"]
+providers = ["systematic-debugging"]
+fallback = ".ai/LOOP.md"
+
+[skills.verify]
+mode = "automatic"
+intents = ["delivery"]
+stages = ["verify"]
+providers = ["verification-before-completion"]
+fallback = ".ai/CORE.md"
+
+[skills.game-design]
+mode = "automatic"
+profiles = ["game"]
+intents = ["mechanics", "balance", "level-design"]
+stages = ["plan", "implement"]
+providers = ["game-design"]
+
+[skills.seo]
+mode = "recommend"
+profiles = ["web", "content"]
+intents = ["public-page"]
+stages = ["verify"]
+providers = ["seo-audit"]
+
+[skills.content]
+mode = "recommend"
+profiles = ["content"]
+intents = ["editorial-plan"]
+stages = ["plan"]
+providers = ["content-strategy"]
+
+[skills.rea]
+mode = "recommend"
+intents = ["authorized-product-analysis"]
+stages = ["plan"]
+providers = ["rea", "reverse-engineer-anything"]
+
+[skills.auto-dev]
+mode = "explicit"
+intents = ["automatic-development"]
+stages = ["plan"]
+providers = ["auto-dev"]

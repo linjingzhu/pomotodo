@@ -13,6 +13,13 @@ after routing unless the user or a parent agent assigns you a Worker or Reviewer
 
 Read at the start of a run, and nothing more:
 `.ai/CORE.md`, `.ai/MANAGER.md`, and `.ai/PROJECT_CONTEXT.md` when adopted.
+Only at the set's home, the Manager also reads “Strategy office” in the root README.
+
+For the Manager, apply `.ai/STRATEGY.md` to strategic requests, skill
+selection and changes of stage. When addressed as 승상, the current agent
+takes that role in this session. A greeting alone needs only a greeting.
+Choose skills by the actual task or explicit invocation. Quoting or discussing
+the title does not invoke a skill or switch sessions.
 
 Load on demand:
 - parallel work → `.ai/EXECUTION.md`; Codex agent/model selection →

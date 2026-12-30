@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import re
 import shutil
+import os
 import subprocess
 import sys
 import tempfile
@@ -106,6 +107,24 @@ class AdoptTests(unittest.TestCase):
         self.assertIn("All structural checks passed.", out)
 
     # -- what travels, and what must not ----------------------------------
+    def test_catalog_rejects_hard_links_and_edits(self) -> None:
+        code, out = adopt(self.target, FACTS)
+        self.assertEqual(code, 0, out)
+        catalog = self.target / ".ai/policies.toml"
+        other = self.tmp / "personal"
+        other.hardlink_to(catalog)
+        previous = catalog.read_bytes()
+        code, out = upgrade(self.target)
+        self.assertNotEqual(code, 0)
+        self.assertIn("regular policy catalog", out)
+        self.assertEqual(other.read_bytes(), previous)
+        other.unlink()
+        catalog.write_text("local edit")
+        code, out = upgrade(self.target)
+        self.assertNotEqual(code, 0)
+        self.assertIn("modified", out)
+        self.assertEqual(catalog.read_text(), "local edit")
+
     def test_what_travels(self) -> None:
         adopt(self.target, FACTS)
         for name in ("CLAUDE.md", "AGENTS.md", ".ai/CORE.md", ".ai/tools/adopt.py"):
@@ -339,7 +358,7 @@ class AdoptTests(unittest.TestCase):
     # repository adopted or upgraded afterwards as if they were its own.
     def source_with_instances(self) -> Path:
         source = self.tmp / "set"
-        shutil.copytree(ROOT, source, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+        shutil.copytree(ROOT, source, ignore=shutil.ignore_patterns(".git", "__pycache__", ".chancellor"))
         ai = source / ".ai"
         (ai / "ROADMAP.md").write_text("# Roadmap\n\n## THE SET'S OWN ITEM\n", encoding="utf-8")
         (ai / "reports" / "2026-10-09-the-sets-run.md").write_text("# THE SET'S OWN REPORT\n", encoding="utf-8")
@@ -744,7 +763,7 @@ class AdoptTests(unittest.TestCase):
     def template_tree(self) -> Path:
         """A copy of every tracked file, which is what "Use this template" makes."""
         tree = self.tmp / "from-template"
-        shutil.copytree(ROOT, tree, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+        shutil.copytree(ROOT, tree, ignore=shutil.ignore_patterns(".git", "__pycache__", ".chancellor"))
         return tree
 
     def from_template(self, tree: Path, *extra: str, facts: dict[str, str] | None = FACTS) -> tuple[int, str]:
@@ -822,11 +841,14 @@ class AdoptTests(unittest.TestCase):
         tree = self.template_tree()
         lock = (self.target / ".ai" / "set.lock").read_text(encoding="utf-8")
         (tree / ".ai" / "set.lock").write_text(lock, encoding="utf-8")
+        catalog = (self.target / ".ai/policies.toml").read_bytes()
+        (tree / ".ai/policies.toml").write_bytes(catalog)
         (tree / ".ai" / "OWNER_LEDGER.md").write_text(
             "---\ndoc_id: owner-ledger\nversion: 1.0.0\ncanonical_path: .ai/OWNER_LEDGER.md\n"
             "updated: 2026-11-06\n---\n\n# Owner actions\n\nNone.\n", encoding="utf-8")
         code, out = self.from_template(tree, "--name", "owner/acme")
         self.assertEqual(code, 0, out)
+        self.assertEqual((tree / ".ai/policies.toml").read_bytes(), catalog)
         self.assertIn("[keep] .ai/set.lock", out)
         self.assertEqual((tree / ".ai" / "set.lock").read_text(encoding="utf-8"), lock)
         self.assertIn("[PASS] subscribed copy", out)
@@ -873,7 +895,7 @@ class PropagateTests(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp(prefix="propagate-"))
         self.addCleanup(shutil.rmtree, self.tmp, True)
         self.source = self.tmp / "set"
-        shutil.copytree(ROOT, self.source, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+        shutil.copytree(ROOT, self.source, ignore=shutil.ignore_patterns(".git", "__pycache__", ".chancellor"))
         (self.source / "LESSONS_FROM_PRACTICE.md").touch()
         self.clones = self.tmp / "clones"
         self.clones.mkdir()
@@ -907,6 +929,8 @@ class PropagateTests(unittest.TestCase):
     def propagate(self, *extra: str) -> tuple[int, str]:
         done = subprocess.run(
             [sys.executable, str(self.source / ".ai" / "tools" / "propagate.py"), "--clones", str(self.clones), *extra],
+            env=dict(os.environ, GIT_AUTHOR_NAME="Test", GIT_AUTHOR_EMAIL="test@example.invalid",
+                     GIT_COMMITTER_NAME="Test", GIT_COMMITTER_EMAIL="test@example.invalid"),
             capture_output=True, text=True, check=False)
         return done.returncode, done.stdout + done.stderr
 
@@ -965,6 +989,35 @@ class PropagateTests(unittest.TestCase):
         code, out = self.propagate("--push")
         self.assertEqual(code, 0, out)
         self.assertIn("[current]  owner/acme", out)
+
+    def test_fetched_opt_out_stops_legacy_update_before_checkout(self) -> None:
+        remote = self.subscriber("acme")
+        self.registry("owner/acme  main")
+        # A tag with the same short name must never mask the branch opt-out.
+        self.git(remote, "tag", "main", "refs/heads/main")
+        work = self.tmp / "work/acme"
+        path = work / ".ai/chancellor.toml"
+        path.write_text('[subscription]\nsource="linjingzhu/ai-chancellor"\nchannel="stable"\n'
+                        'repository="owner/acme"\nenabled=false\n')
+        self.git(work, "add", "-A")
+        self.git(work, "commit", "-qm", "disable")
+        self.git(work, "push", "-q", str(remote), "main")
+        code, out = self.propagate("--push")
+        self.assertEqual(code, 0, out)
+        self.assertIn("subscription disabled", out)
+        self.assertEqual(self.git(self.clones / "acme", "branch", "--show-current").strip(), "main")
+        self.assertEqual(self.git(remote, "branch", "--list", "claude/set-*"), "")
+
+    def test_declared_delivery_is_targeted_and_honors_holds(self) -> None:
+        self.subscriber("acme")
+        self.registry("owner/acme  main", "owner/held  main hold: test")
+        code, out = self.propagate("--declared", "owner/held")
+        self.assertEqual(code, 0, out)
+        self.assertIn("[hold]", out)
+        self.assertNotIn("owner/acme", out)
+        code, out = self.propagate("--declared", "owner/acme")
+        self.assertEqual(code, 1, out)
+        self.assertIn("origin does not match", out)
 
     def test_a_held_subscriber_is_named_and_skipped(self) -> None:
         self.registry("owner/paid  main  hold: a push runs paid Actions")
@@ -1052,8 +1105,10 @@ class PropagateTests(unittest.TestCase):
         remote = self.subscriber("acme")
         self.git(remote, "branch", "old-base", "main")
         self.registry("owner/acme  old-base")
-        code, out = self.propagate()
+        code, out = self.propagate("--push")
         self.assertEqual(code, 0, out)
+        self.assertIn("[hold]", out)
+        self.assertEqual(self.git(remote, "branch", "--list", "claude/set-*"), "")
         self.assertIn("the remote's default branch is `main`", out)
 
     def test_a_deleted_registry_base_points_at_the_default_branch(self) -> None:
