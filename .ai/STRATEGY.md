@@ -1,8 +1,8 @@
 ---
 doc_id: ai-strategy
-version: 1.2.0
+version: 2.0.0
 canonical_path: .ai/STRATEGY.md
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 # Strategy and skill selection
@@ -63,6 +63,23 @@ invocation gate. No title, profile or provider can relax existing gates.
 - **fallback / unavailable** — use the indicated policy if available, report
   material gaps, and never claim the missing skill ran. A missing required
   check stays unverified. Invalid configuration calls for diagnosis.
+
+### REA only when necessary
+
+Apply this rule to REA plugins, direct tools and the reverse-engineer-anything
+skill, including delegated work and verification. Start with source, docs,
+logs and ordinary tests. Only consider REA when those sources cannot answer
+a material question and the target and operation are authorized. Respect
+stricter local restrictions. A request, available provider or recommendation
+alone cannot establish necessity or permission.
+
+For routing use --intent authorized-product-analysis together with --rea-need
+and a short non-sensitive description of the evidence gap. Without a gap,
+continue with ordinary methods. Even an explicit request can produce at most
+a recommendation once authorized. Before any invocation, briefly tell the user
+what the analysis will establish and why ordinary evidence is insufficient.
+Recheck these conditions on a change of target or scope. Never invoke REA
+automatically or reuse a reason from an unrelated task.
 
 The harness loads the skill. The resolver only selects routes. It recomputes
 profiles from local project evidence when profiles are absent. The optional

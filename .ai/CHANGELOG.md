@@ -40,6 +40,13 @@ for wording, examples and ordering that change nothing about what is required.
 
 ---
 
+## 6.0.0 — 2026-12-30
+
+- Require a specific gap in ordinary evidence before recommending REA.
+  Explicit requests no longer route directly to application. Keep target
+  authorization, prior explanation and stricter project rules in force for
+  direct calls, delegated work and verification.
+
 ## 5.0.1 — 2026-12-30
 
 - Restore profile detection and opt-in feedback on Windows using pinned

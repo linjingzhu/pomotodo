@@ -40,12 +40,27 @@ class Routing(unittest.TestCase):
         self.assertEqual(self.route("plan", "automatic-development", "auto-dev", {"enable": ["auto-dev"]}), [])
         self.assertEqual(self.route("plan", "automatic-development", "auto-dev",
                                     requested=["auto-dev"])[0]["action"], "apply")
-        self.assertEqual(self.route("plan", "authorized-product-analysis", "rea")[0]["action"], "recommend")
+        self.assertEqual(self.route("plan", "authorized-product-analysis", "rea"), [])
         self.assertEqual(self.route("plan", "authorized-product-analysis", "rea", {"explicit_only": ["rea"]}), [])
         self.assertEqual(self.route("plan", "authorized-product-analysis", "rea", {"disable": ["rea"]}, ["rea"]), [])
         self.assertEqual(resolve(self.skills, {}, "plan", [], ["rea"], ["rea"])[0]["action"], "approval")
         self.skills["rea"]["mode"] = "approval"
-        self.assertEqual(self.route("plan", "authorized-product-analysis", "rea", requested=["rea"])[0]["action"], "approval")
+        self.assertEqual(resolve(self.skills, {}, "plan", ["authorized-product-analysis"],
+                                 ["rea"], ["rea"], rea_need="missing source")[0]["action"], "approval")
+
+    def test_rea_requires_a_gap_even_when_requested(self):
+        for provider in ("rea", "reverse-engineer-anything"):
+            for stage in ("plan", "implement", "failure", "verify"):
+                def route(project, intents, gap, requested=("rea",)):
+                    return resolve(self.skills, project, stage, intents, [provider], requested, rea_need=gap)
+                auth = ["authorized-product-analysis"]
+                self.assertEqual(route({}, auth, "  "), [])
+                self.assertEqual(route({}, [], "no source")[0]["action"], "approval")
+                self.assertEqual(route({}, auth, "no source")[0]["action"], "recommend")
+                self.assertEqual(route({"disable": ["rea"]}, auth, "no source"), [])
+                self.assertEqual(route({"explicit_only": ["rea"]}, auth, "no source", ()), [])
+                if stage == "plan":
+                    self.assertEqual(route({}, auth, "no source", ())[0]["action"], "recommend")
 
     def test_unknown_intent_fails(self):
         with self.assertRaises(ValueError):
