@@ -101,7 +101,7 @@ class GuardTests(unittest.TestCase):
         shutil.copytree(
             ROOT,
             self.copy,
-            ignore=shutil.ignore_patterns(".git", "__pycache__"),
+            ignore=shutil.ignore_patterns(".git", "__pycache__", ".chancellor"),
         )
 
     def edit(self, relative: str, transform) -> None:
@@ -205,6 +205,19 @@ class GuardTests(unittest.TestCase):
         self.assertNotIn("has no text under it", out)
 
     # -- check 4: portability ---------------------------------------------
+    def test_policy_catalog_is_checked_before_portability_and_receipt(self) -> None:
+        catalog = self.copy / ".ai/policies.toml"
+        catalog.write_bytes(b"\xff")
+        self.assert_fails_with("[FAIL] policy modules")
+        catalog.unlink()
+        catalog.symlink_to(self.copy / ".ai/skills.toml")
+        self.assert_fails_with("linked policy catalog")
+
+    def test_denylisted_name_in_a_policy_catalog(self) -> None:
+        term = first_denylisted_term(self.copy)
+        self.edit(".ai/policies.toml", lambda text: text + f"\n# {term}\n")
+        self.assert_fails_with(f".ai/policies.toml: 1x `{term}`")
+
     def test_denylisted_name_in_a_portable_file(self) -> None:
         term = first_denylisted_term(self.copy)
         self.edit(".ai/CORE.md", lambda t: t + f"\nBuilt for {term} by default.\n")
@@ -939,6 +952,11 @@ class GuardTests(unittest.TestCase):
     def test_a_lock_without_its_header_fails(self) -> None:
         self.subscribe(header="source: owner/set\nversion: 9.9.9\n")
         self.assert_fails_with("no `commit:` line")
+
+    def test_duplicate_lock_header_fails(self) -> None:
+        lock = self.subscribe()
+        lock.write_text("source: other/set\n" + lock.read_text(encoding="utf-8"), encoding="utf-8")
+        self.assert_fails_with("repeats header field source")
 
     def test_a_lock_line_that_is_not_an_entry_fails(self) -> None:
         lock = self.subscribe()

@@ -35,7 +35,11 @@ AI = ROOT / ".ai"
 
 # Files that are allowed to know what the project is. Everything else in the
 # set is written to survive being copied into an unrelated repository.
+DECLARATION = ".ai/chancellor.toml"
+SUBSCRIPTION_SOURCES = {"linjingzhu/ai-chancellor", "linjingzhu/ai-dev-rule"}
 INSTANCE_PATHS = {
+    DECLARATION,
+    ".ai/project-skills.toml",
     ".ai/PROJECT_CONTEXT.md",
     ".ai/memory/PROJECT_LESSONS.md",
     # A roadmap names the features of one product, so it is an instance file
@@ -560,7 +564,7 @@ def check_portability(report: Report) -> None:
         bare = full.split("/", 1)[1]
         subscriber_patterns.append((full, re.compile(rf"(?<![\w.-]){re.escape(full)}(?![\w-])", re.I)))
         subscriber_patterns.append((bare, re.compile(rf"`{re.escape(bare)}`", re.I)))
-    for path in policy_docs():
+    for path in [*policy_docs(), *repo_files(".ai/policies.toml")]:
         name = rel(path)
         if is_instance(name) or name == rel(denylist_path):
             continue
@@ -1189,6 +1193,8 @@ def read_lock(text: str) -> tuple[dict[str, str], dict[str, str], dict[str, str]
             else:
                 marks[name] = field.group(1)
         elif field and field.group(1) in LOCK_HEADER:
+            if field.group(1) in header:
+                problems.append(f"line {number} repeats header field {field.group(1)}")
             header[field.group(1)] = field.group(2).strip()
         else:
             problems.append(
@@ -1272,6 +1278,55 @@ def check_subscription(report: Report) -> None:
     )
 
 
+def subscription_header(data: str, *, require_core: bool = True) -> dict:
+    """Validate a delivery receipt before using it as evidence of subscription."""
+    header, entries, marks, errors = read_lock(data)
+    if (errors or not entries or (require_core and ".ai/CORE.md" not in entries)
+            or not all(header.get(k) for k in LOCK_HEADER)
+            or not SEMVER.fullmatch(header["version"])
+            or any(Path(n).is_absolute() or ".." in Path(n).parts or is_instance(n)
+                   for n in (*entries, *marks))
+            or any(not removable(n) for n in marks)):
+        raise ValueError("invalid subscription lock")
+    return header
+
+
+def parse_declaration(text: str) -> dict:
+    """Parse one project-owned subscription. A lock alone is a delivery receipt."""
+    if len(text.encode("utf-8")) > 16384:
+        raise ValueError("oversized subscription declaration")
+    try:
+        doc = tomllib.loads(text)
+    except (ValueError, RecursionError) as exc:
+        raise ValueError("invalid subscription TOML") from exc
+    spec = doc.get("subscription")
+    if (set(doc) != {"subscription"} or not isinstance(spec, dict)
+            or set(spec) != {"source", "channel", "repository", "enabled"}):
+        raise ValueError("expected only [subscription] with source, channel, repository, enabled")
+    if spec["source"] != "linjingzhu/ai-chancellor" or spec["channel"] != "stable":
+        raise ValueError("unsupported subscription source or channel")
+    repo = spec["repository"]
+    if (not isinstance(repo, str) or not re.fullmatch(r"[a-zA-Z0-9-]+/[a-zA-Z0-9_.-]+", repo)
+            or repo.split("/")[1] in (".", "..") or repo.casefold() == spec["source"]):
+        raise ValueError("expected a distinct GitHub owner/repository")
+    if type(spec["enabled"]) is not bool:
+        raise ValueError("subscription enabled must be a boolean")
+    return spec
+
+
+def check_declaration(report: Report) -> None:
+    path = ROOT / DECLARATION
+    failures = []
+    if path.is_symlink() or path.exists():
+        try:
+            if path.is_symlink() or not path.is_file() or path.stat().st_size > 16384:
+                raise ValueError("expected a regular file up to 16 KiB")
+            parse_declaration(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            failures.append(f"{DECLARATION}: {exc}")
+    report.add("subscription declaration", "is the optional project subscription well-formed?", failures)
+
+
 def main(argv: list[str] | None = None) -> int:
     global ROOT, AI
     argv = sys.argv[1:] if argv is None else argv
@@ -1280,6 +1335,20 @@ def main(argv: list[str] | None = None) -> int:
         AI = ROOT / ".ai"
 
     report = Report()
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    # Validate before either portability scan or the receipt can read it.
+    import policy_modules
+    problems = []
+    try:
+        modules = policy_modules.available(ROOT)
+        if at_set_home() and set(modules) != set(policy_modules.INTENTS):
+            problems.append("incomplete domain policy catalog at the set home")
+    except (OSError, ValueError) as exc:
+        report.add("policy modules", "is the policy catalog safe to read and valid?", [str(exc)])
+        report.print()
+        return 1
+    report.add("policy modules", "are delivered domain policies valid and the home catalog complete?", problems)
     check_front_matter(report)
     check_references(report)
     check_heading_ownership(report)
@@ -1287,12 +1356,23 @@ def main(argv: list[str] | None = None) -> int:
     check_portability(report)
     check_changelog(report)
     check_capability_definitions(report)
+    from resolve_skills import load
+    problems = []
+    try:
+        load(ROOT)
+    except (OSError, ValueError) as exc:
+        problems.append(str(exc))
+    report.add("skill routing", "are registry entries and project overrides valid?", problems)
     check_project_context(report)
     check_document_versions(report)
+    check_declaration(report)
     check_subscription(report)
     report.print()
     return 1 if report.failed else 0
 
 
 if __name__ == "__main__":
+    if sys.platform == "win32":
+        sys.stdout.reconfigure(encoding="utf-8")
+        sys.stderr.reconfigure(encoding="utf-8")
     sys.exit(main())

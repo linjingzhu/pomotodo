@@ -1,0 +1,7 @@
+# Managed by AI Chancellor. Select modules in project-skills.toml.
+[modules]
+
+[modules.web]
+intents = ["ui-design", "ui-audit", "flow-change", "implement-mockup", "public-page"]
+stages = ["plan", "implement", "verify"]
+guidance = "Identify the primary browser journey and its empty and error states. Verify keyboard focus, narrow and wide layouts, and the action that completes the journey. Record the browser and viewport actually checked."

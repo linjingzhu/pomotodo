@@ -1,8 +1,8 @@
 ---
 doc_id: ai-evolution
-version: 1.2.0
+version: 1.3.0
 canonical_path: .ai/EVOLUTION.md
-updated: 2026-11-06
+updated: 2026-12-29
 ---
 
 # How the Set Improves Itself
@@ -78,8 +78,8 @@ equally editable. Three levels, decided by what a change lets *later* runs do:
 
 | Level | What it covers | Who may change it |
 | --- | --- | --- |
-| **Record** | `.ai/memory/PROJECT_LESSONS.md`, `.ai/memory/MANAGER_PLAYBOOK.md`, `.ai/ROADMAP.md`, anything under `.ai/reports/` | a run, on its own, when this file obliges it — with the reason written beside the entry |
-| **Rule** | the policy documents and the checks in `.ai/tools/` | the user asks for it, or approves it. A run may propose, and says what the change would let later runs do that they cannot now |
+| **Record** | `.ai/memory/PROJECT_LESSONS.md`, `.ai/memory/MANAGER_PLAYBOOK.md`, `.ai/ROADMAP.md`, anything under `.ai/reports/`, local strategy office decisions and outcome reviews | a run, on its own, when this file obliges it — with the reason written beside the entry |
+| **Rule** | the policy documents, `.ai/skills.toml`, project routing overrides and tools in `.ai/tools/` | the user asks for it, or approves it. A run may propose, and says what the change would let later runs do that they cannot now |
 | **Direction** | what the product is and is **not** (`.ai/PROJECT_CONTEXT.md`), and the list of things `.ai/CORE.md` § *Autonomy* says to ask about — including this table | never a run, whatever evidence it has |
 
 `.ai/PROJECT_CONTEXT.md` spans two levels, by section. *repository_mode*,

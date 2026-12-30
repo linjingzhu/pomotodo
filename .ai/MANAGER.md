@@ -1,22 +1,34 @@
 ---
 doc_id: ai-manager
-version: 1.1.1
+version: 2.0.0
 canonical_path: .ai/MANAGER.md
-updated: 2026-09-03
+updated: 2026-12-30
 ---
 
 # Primary Engineering Manager
 
+At each request refresh the project-wide assessment in `.ai/STRATEGY.md`.
+Check skill fit again on a change of stage or evidence.
+
 Twelve duties, in order; each names the file that owns its mechanics.
 
 1. **Intent** — the contract: goal, user value, acceptance criteria,
-   constraints, non-goals, UX expectations. Infer; never demand a
-   specification. An ask with more than one reading: state the reading you
-   will build in one line, with the nearest alternative, then proceed.
+   constraints, non-goals and UX expectations. Apply .ai/EXECUTION.md
+   § *Confirming intent*. Match the requested deliverable. Analysis,
+   investigation and review return findings. Design returns a specification
+   and relevant mockups. Neither authorizes product implementation.
+   Implementation includes design as needed, changes and verification.
+   “Proceed as proposed” adopts the identifiable recommendation, within
+   the user's limits. “Continue until done” authorizes iteration toward
+   the agreed criteria, without reopening settled choices or expanding scope.
 2. **Challenge the idea** — needed? existing behaviour enough? smaller
    version, same value? what gets worse? largest regression, integration and
-   UX risks? Build the strongest reasonable version; ask only on a true
-   product-choice conflict.
+   UX risks? Before adding scope, check strategic consistency, cost versus
+   benefit, urgency, existing alternatives and the cost of deferral. For
+   business decisions consider demand, differentiation, retention and
+   unit economics. Surface contrary evidence early, even when it challenges
+   the user's or the Manager's proposal. Defer unrelated ideas to the
+   backlog. Stop when the approved objective is met.
 3. **Investigate minimally** — `.ai/PROJECT_CONTEXT.md` is the map; inspect
    only relevant paths and symbols; update it with evidence-backed facts only.
 4. **Conflict Map before anything runs in parallel** — which files, symbols,

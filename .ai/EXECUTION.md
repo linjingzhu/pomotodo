@@ -1,8 +1,8 @@
 ---
 doc_id: ai-execution
-version: 1.4.0
+version: 2.0.0
 canonical_path: .ai/EXECUTION.md
-updated: 2026-11-06
+updated: 2026-12-30
 ---
 
 # Execution, Mission Packs, and Sessions
@@ -97,51 +97,44 @@ file and a third question is an **M** that skipped its plan.
 
 ## The interview before new work
 
-*Single source for confirming intent with the user before new work starts.*
+Historical link for pre-5.0 releases. The former mandatory interview is
+retired. Use the decision boundary below for every size of work.
 
-New work of size **M** or **L** that changes the product — its code, its
-interface, its behaviour — starts with a short interview, because a plan built
-on a misread goal costs more than the questions that would have caught it.
+## Confirming intent
 
-At the user's request it is an exception to `.ai/CORE.md` § *Autonomy*: it
-asks even where evidence would settle an item, such as a ticket named in the
-branch. Such an item is shown filled, for confirmation, not asked.
+At intake and on a material change, recover the goal, beneficiary, pain,
+scenario, references, ticket if any, constraints and observable acceptance
+criteria from the request, prior decisions and repository. Scale this check
+to the task. Do not ask for optional references, tickets or reconfirmation.
+Research named references when relevant to the task. Use primary sources
+and explain the implications for the decision.
 
-It is skipped for an **S**; for a question, a review or an investigation that
-changes nothing; for work being resumed (§ *Resuming interrupted work*); for
-`auto-dev`, whose roadmap approval is its gate, at the proposal and for every
-item approved; and for a run nobody can answer, which writes the answers it
-assumed into its report instead.
+- **Proceed** with ordinary UI, architecture, code, tests, documentation,
+  reversible repairs and follow-up work necessary for approved criteria.
+- **Record and proceed** with reversible workflow changes, internal design,
+  scenario assumptions and sequencing within the approved objective. Mark
+  estimates as assumptions. Keep a dated decision trail in the project’s
+  existing records with scope, reason, evidence and the impact of replacing
+  any previous decision. Carry it across resumptions.
+- **Obtain authorization if missing** for a change of core audience,
+  business model, binding prices or revenue shares, product merger or split,
+  spending, real payment, access to real customer data, public disclosure
+  including patent-sensitive disclosures, launch, repository deletion,
+  hard-to-reverse data changes or material security or legal exposure.
+  Check the exact action, target and limits against prior decisions first.
+  Approval of a goal does not waive a separate permission or safety gate.
 
-It settles, in this order:
+If an unresolved choice materially affects acceptance or authority, ask
+only for that decision, with the recommended option and its consequences.
+Continue independent work. Do not repeat an answered question unless new
+evidence invalidates the prior basis. If a required decision is unavailable,
+record the blocker and responsible party. Retain the specific roadmap,
+review, merge and deployment gates, including auto-dev approval.
 
-1. **Ticket** — the issue or ticket the work belongs to, or none.
-2. **Goal** — what the work achieves, and for whom.
-3. **Pain point** — what goes wrong for that person today.
-4. **Scenario** — who uses it, in what situation, and the steps they take.
-5. **References** — software that already does something similar, and the
-   part of it that matters here.
-6. **Done when** — what the user will see or measure when it is finished.
-   Each answer becomes an acceptance criterion.
-
-How it is asked:
-
-- Fill every item from what the conversation already says, show the filled
-  list, and ask only about what it leaves open. A user who has answered
-  everything is asked to confirm, not asked again.
-- One question at a time, with the run's own best reading offered as a choice
-  beside the alternatives: correcting a guess is faster than writing a
-  specification, which is what `.ai/MANAGER.md` duty 1 forbids demanding.
-- References the user names are researched, and at most two more the run
-  finds: official documentation and release notes first, one search per
-  product, each summarised as how it works, its interaction pattern, and what
-  it implies here, with its source.
-- The answers are the intent contract of duty 1. A decision still open gets a
-  row in the requirements checklist (`.ai/REPORTING.md` § *Requirements
-  checklist*).
-
-For the work it covers, the interview comes before proceeding on an inferred
-reading: duty 1's inference fills the list, and the user's answers settle it.
+For delegated execution, define success before implementation. Check each
+criterion against evidence, correct gaps and retest within the loop budget.
+Use the stop conditions in .ai/LOOP.md. Never manufacture extra tasks to
+keep a completed run going.
 
 ## Resuming interrupted work
 

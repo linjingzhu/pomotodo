@@ -1,8 +1,8 @@
 ---
 doc_id: ai-reporting
-version: 1.3.0
+version: 2.0.0
 canonical_path: .ai/REPORTING.md
-updated: 2026-11-06
+updated: 2026-12-30
 ---
 
 # Formal Development Reporting
@@ -28,57 +28,30 @@ Each follows from the state the run stopped in (`.ai/LOOP.md` §
 
 ## Chat report
 
-Keep the user-facing report compact and formal:
+Use the user's language. Lead with the outcome and the decision it supports.
+Use only relevant fields. Leave routine logs, repeated history, exhaustive
+test counts and internal coordination in the supporting record. Do not end
+each delivery with a new feature pitch or permission request.
 
-```text
-DEVELOPMENT REPORT
+- Routine work: outcome, meaningful verification, remaining risk and
+  any decision actually needed.
+- Strategic advice: recommendation, evidence, expected benefit, downside
+  and action within scope. Separate hypotheses from observed outcomes.
+- Long runs: goal, completed and remaining scope, meaningful changes,
+  blockers and recovery. Report material changes promptly and observe
+  required progress cadence. Avoid repetitive approval cycles.
 
-Status:
-Repository:
-Repository Mode:
-Integration:
+For product milestones, identify the highest stage evidenced for each
+materially different deliverable. L1 planning, L2 design, L3 working demo,
+L4 implemented for production, L5 validated with actual users, L6 validated
+business outcomes. Give the evidence and missing checks. A simulated
+workflow cannot prove live operation. Production implementation alone
+cannot prove deployment. Do not infer market success from user approval.
+The stage describes product maturity and is separate from task status.
+Do not force a product stage onto a question or policy edit.
 
-Executive Summary
-<what was delivered and overall result>
-
-Delivered
-- ...
-
-Verification
-- Compile:
-- Tests:
-- Target Build:
-- Runtime/Visual:
-- Adversarial Review:
-- Cross-Agent Review:
-- Models: <implementer> / <reviewer>
-- Git Conflicts:
-
-Problems Found & Automatically Fixed
-- severity — problem → resolution
-
-Remaining Risks
-- ...
-
-Efficiency / Meta Evaluation
-- workers / mission packs
-- conflict/rework observations
-- token/time metrics only when reliably available
-- strategy lesson, if any
-
-Requirements Checklist
-<link to the checklist page, or the full table when there is no page>
-
-Owner Actions
-- <ledger row id> — <one line>, status
-
-Recommended Next Actions
-1. ...
-2. ...
-3. ...
-```
-
-Do not list actions the AI could have safely completed itself.
+Keep verification proportional to the claim. Highlight unresolved owner
+actions by ledger ID. End with NOT VERIFIED and the clock line per CORE.
 
 ## Owner ledger
 
@@ -131,9 +104,9 @@ confirmation cells too.
 Where it lives: when the harness can publish a page the user opens outside the
 terminal (an artifact), the checklist is that page — one per conversation,
 updated in place at the same address, never a new page per update — and a
-reply that changes a row links to it. With no such page, the full table is
-part of every reply that adds or changes a row, the chat report included.
-Either way it is updated before that reply is sent.
+reply that changes a row links to it. Otherwise maintain the complete
+checklist in the working record and summarize only relevant changes in
+chat. Provide the full table on request. Update it before reporting.
 
 ## The clock line
 

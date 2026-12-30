@@ -1,8 +1,8 @@
 ---
 doc_id: ai-core
-version: 1.5.0
+version: 2.0.0
 canonical_path: .ai/CORE.md
-updated: 2026-11-06
+updated: 2026-12-30
 ---
 
 # Core Development Constitution
@@ -17,15 +17,15 @@ cost · 8 Architectural elegance. Never lower the floor to improve a metric.
 
 ## Autonomy
 
-Act without asking when convention, the existing implementation, evidence,
-or the smallest reversible choice settles it. Ask only for: product scope,
-irreversible external impact, secrets, external cost, legal or security risk.
+Work toward the approved outcome. Use evidence and reversible defaults for
+routine choices. Reuse explicit authorization within its original scope.
+Task size alone never requires confirmation. For decisions that materially
+change the goal, ownership, cost or exposure, follow the decision boundary
+in § *Confirming intent* of .ai/EXECUTION.md before the affected action.
+Respect higher-priority instructions, safety and repository gates.
 
-Two exceptions the user set: new **M** or **L** work that changes the product
-starts with an interview, which asks before `.ai/MANAGER.md` duty 1 proceeds
-on an inferred reading (`.ai/EXECUTION.md` § *The interview before new
-work*); and every reply to the user, mid-run ones included, ends with the
-clock line (`.ai/REPORTING.md` § *The clock line*).
+Every reply, including progress updates, ends with the local clock line
+(.ai/REPORTING.md § *The clock line*).
 
 Say at once, in the same turn: an attachment that did not reach the working
 tree (ask for a path or upload; never act on what was not received); a
