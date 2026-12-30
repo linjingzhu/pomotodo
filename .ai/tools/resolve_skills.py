@@ -135,7 +135,7 @@ def eligibility(name, spec, project, stage, intents, explicit):
     return True, reason
 
 
-def resolve(skills, project, stage, intents, available, requested=(), *, explain=False):
+def resolve(skills, project, stage, intents, available, requested=(), *, explain=False, rea_need=""):
     known(requested, skills, "requested")
     allowed = {i for spec in skills.values() for i in spec["intents"]}
     allowed.update(i for values in policy_modules.INTENTS.values() for i in values)
@@ -144,6 +144,9 @@ def resolve(skills, project, stage, intents, available, requested=(), *, explain
     for name, spec in skills.items():
         explicit = name in requested
         eligible, reason = eligibility(name, spec, project, stage, intents, explicit)
+        if (eligible and name == "rea" and "authorized-product-analysis" in intents
+                and not rea_need.strip()):
+            eligible, reason = False, "ordinary evidence first: missing --rea-need"
         if not eligible:
             if explain:
                 skipped.append(dict(skill=name, reason=reason))
@@ -156,6 +159,9 @@ def resolve(skills, project, stage, intents, available, requested=(), *, explain
         elif mode == "approval" or (name == "rea" and "authorized-product-analysis" not in intents):
             action = "approval"
             reason += ", approval required" if mode == "approval" else ", authorization missing"
+        elif name == "rea":
+            action = "recommend"
+            reason += ", evidence gap supplied, check scope and explain necessity before use"
         elif mode == "recommend" and not explicit:
             action = "recommend"
             reason += ", recommendation only"
@@ -192,6 +198,7 @@ def main():
     parser.add_argument("stage", choices=(*STAGES, "list"))
     parser.add_argument("--explain", action="store_true",
                         help="include profile evidence, routing reasons and matching policies")
+    parser.add_argument("--rea-need", default="", help="non-sensitive gap after ordinary evidence checks")
     for option in ("intent", "available", "requested"):
         parser.add_argument("--" + option, action="append", default=[])
     args = parser.parse_args()
@@ -203,7 +210,7 @@ def main():
         else:
             effective = dict(project, profiles=selected["profiles"])
             result = resolve(skills, effective, args.stage, args.intent, args.available,
-                             args.requested, explain=args.explain)
+                             args.requested, explain=args.explain, rea_need=args.rea_need)
         if args.stage == "list" or args.explain:
             result.update(policy_report(ROOT, selected, args.stage, args.intent))
     except (OSError, ValueError) as exc:
