@@ -1,8 +1,8 @@
 ---
 doc_id: ai-project-context
-version: 1.1.1
+version: 1.1.2
 canonical_path: .ai/PROJECT_CONTEXT.md
-updated: 2026-09-03
+updated: 2026-12-31
 ---
 
 # Pomodoro Timer Context
@@ -350,8 +350,9 @@ commands → the compile and build ladder and every report; `generated` →
   - Release v1.0.0 is published: Setup, Portable and SHA256SUMS.
   - The Setup exe was downloaded anonymously and its checksum matches.
     It installs under Wine.
-- Before merging I read `.ai/REPOSITORY.md` § *Paid automation*. It
-  requires an owner approval record plus a workflow that fails closed.
+- Before merging I read the former “Paid automation” section of
+  `.ai/REPOSITORY.md`. It required an owner approval record and a workflow
+  that failed closed.
   Neither had been done.
   - Added OA-13 as the approval record.
   - Added a first step that exits unless `repository.private == false`
