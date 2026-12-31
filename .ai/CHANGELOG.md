@@ -1,8 +1,8 @@
 ---
 doc_id: ai-changelog
-version: 1.2.0
+version: 1.3.0
 canonical_path: .ai/CHANGELOG.md
-updated: 2026-10-09
+updated: 2026-12-31
 ---
 
 # Changelog
@@ -33,12 +33,20 @@ Optional one-line summary of what the release is for.
 - ...
 ```
 
-Judge the level by policy impact, per § *Document versioning* below:
-**MAJOR** when a rule is removed or reversed, so previously compliant work stops
-being compliant; **MINOR** when a rule is added or its scope widens; **PATCH**
-for wording, examples and ordering that change nothing about what is required.
+Use the levels in § *Document versioning* for both the policy set and each
+changed document.
 
 ---
+
+## 6.1.0 — 2026-12-31
+
+- Reserve major releases for incompatible structural changes or explicit
+  refactoring. Classify policy additions, removals and relaxations as minor.
+- Remove the paid automation approval rule from the repository and merge
+  policy. Keep the existing merge and deployment checks.
+- Allow free and plan-covered automation without cost approval. Require
+  approval only for new paid subscriptions or extra charges. Remove the
+  mandatory expiry date and separate approval log.
 
 ## 6.0.0 — 2026-12-30
 
@@ -1161,16 +1169,17 @@ updated: YYYY-MM-DD
 
 - `doc_id` and `canonical_path` are how other documents address this one. Change
   them only when the document itself moves or is replaced.
-- `MAJOR` — a rule is removed or reversed, so previously compliant work is now
-  non-compliant.
-- `MINOR` — a rule is added or its scope widens.
-- `PATCH` — wording, examples, or ordering, with no change to what is required.
 
-Judge the bump by policy impact, **once per release**: a document whose text
-changes in a release is bumped exactly once in that release, at the level of
-the largest change it took. Not once per edit or per commit — that is what bumping
-mechanically means. Do not bundle a `MAJOR` reversal into an edit described as
-wording.
+Choose the highest applicable level for the changes in scope.
+
+- `MAJOR` — structural changes incompatible with existing projects, or
+  explicit refactoring.
+- `MINOR` — new features or the addition, removal or relaxation of a policy.
+- `PATCH` — bug fixes, wording improvements or removal of duplication.
+
+Bump each changed document **once per release** using the highest level
+that applies to that document. Choose the set version using the highest
+level across the entire release.
 
 This file's own version describes its rules — the sections above and below the
 release entries — not its record. Adding a release entry does not bump it.
@@ -1192,7 +1201,7 @@ expected to match.
 Every release entry records three things, and the check refuses an entry
 missing any of them:
 
-- the **version**, at the level its policy impact earns;
+- the **version** selected under § *Document versioning*;
 - the **date** it was released, as `YYYY-MM-DD`;
 - the **improvements** — what changed and why it was worth changing.
 

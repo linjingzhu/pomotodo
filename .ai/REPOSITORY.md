@@ -1,8 +1,8 @@
 ---
 doc_id: ai-repository
-version: 1.3.0
+version: 1.4.0
 canonical_path: .ai/REPOSITORY.md
-updated: 2026-11-06
+updated: 2026-12-31
 ---
 
 # Repository and Merge Policy
@@ -182,18 +182,6 @@ base branch publishes (`merge_deploys: yes`). When it does:
 
 When it does not, merging is the ordinary integration step and deployment is a
 separate, named action.
-
-### Paid automation
-
-GitHub Actions or any hosted automation that can incur charges is prohibited
-by default. It may run only after the owner explicitly approves the exact
-workflow, repository scope, provider, expected maximum cost, and an expiry or
-review date. Record that approval in the repository's owner ledger before
-enabling it. A free-tier estimate is not proof that a run is cost-free; treat
-uncertain billing as paid. Do not use Actions minutes, hosted runners,
-artifacts, caches, Pages, packages, or third-party actions with metered usage
-without this approval. A workflow must fail closed when its budget or expiry
-cannot be verified.
 
 ## Dirty/uncertain state
 

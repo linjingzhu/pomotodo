@@ -3,22 +3,22 @@
 # change them at the set's home, never here. A rule only this repository
 # needs goes in .ai/PROJECT_CONTEXT.md, under Local rules.
 source: linjingzhu/ai-chancellor
-version: 6.0.0
-commit: 0b759f726da4f9acf4a85f7db629c3b141e8fff4
+version: 6.1.0
+commit: 12b3f703d1d4f9eb6de8a5a82e57776808d8204a
 
 b9a5dbb5b62d8cd462ddfea362b39a90d10123eff39198a6c62cbfe8c0bb91e7  .agents/skills/auto-dev/SKILL.md
 a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94  .agents/skills/auto-dev/agents/openai.yaml
 2b700e5665491f689f1c1090171887e4b4d7bb94f069fe6b756aa95df449a6a0  .agents/skills/chancellor/SKILL.md
-906b5124d588794c99e7a5b5da8cdba9cfb1d107df35a1ef8cd23ebf7a864ddf  .ai/CHANGELOG.md
+4780991a9b9eee5b2c3cd7ff4995584797ce30cf9aba9288c738d66ab1f3095b  .ai/CHANGELOG.md
 66e7850d32a9376514a988cfa315d012dbfe24e4a6719c6815395388c7b7679f  .ai/CORE.md
 7e641d76e70f952381368c021699d461d294e6988d9b841d69fa230add534692  .ai/EVOLUTION.md
 7d7d296e9ea0211b17a13e4b2d4563bdf7f7946a5990fdfab4f57e3b13059071  .ai/EXECUTION.md
-b85b20472902e369ecf15a598347ebb4844e1afc957d0130bd59d8d3e947a9bc  .ai/HARNESS.md
+bf70cd2fdb841864f80acbdce51cae4f23e826f9d1912e1cab6861ee435b9fdb  .ai/HARNESS.md
 44967dffa5221292845ff02bfca9b9bfc5332fa10e6c300f24a25fba837ec533  .ai/LOOP.md
 0d48e43b00d3aad032c68a51072c78dbdc4d7d7d1b2f3733bc49e4504c710bb7  .ai/MANAGER.md
 4ce8f45a30cf3837a5be50273dbd3ce0d940f3793b2070e01ae92d804e1a15f7  .ai/PROJECT_CONTEXT.template.md
-a34411cf4be015904af7cfb5a09a12083130de582bf83eba67e69aa33f5395d8  .ai/REPORTING.md
-b16b0fb13c9915a8d5e9d704d0253836d65e3b8612b4798cf29e6b8f7274e19d  .ai/REPOSITORY.md
+1b14e65fcc74367e422227ddffe2f943454f296069d7942c653d3b361396c56a  .ai/REPORTING.md
+d422b9039d777edb3e0c235a426c0e6bc1010e00c71512afec02fc93a89be52a  .ai/REPOSITORY.md
 36a38f7333733dec9197c4a3a9b8320d6c03b1697fe5ccf291baa94dcce2662f  .ai/REVIEW.md
 01c87554e7afbff5b150d44e9e8b4a01179d19c10ab0f6f452d2b08ef11769b0  .ai/STRATEGY.md
 cf948b575fa0741fd90b8956f65bcd835ffdcd24b3b988f548be4db88d85d679  .ai/UX.md

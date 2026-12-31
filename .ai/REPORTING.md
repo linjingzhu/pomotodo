@@ -1,8 +1,8 @@
 ---
 doc_id: ai-reporting
-version: 2.0.0
+version: 2.1.0
 canonical_path: .ai/REPORTING.md
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Formal Development Reporting
@@ -51,7 +51,7 @@ The stage describes product maturity and is separate from task status.
 Do not force a product stage onto a question or policy edit.
 
 Keep verification proportional to the claim. Highlight unresolved owner
-actions by ledger ID. End with NOT VERIFIED and the clock line per CORE.
+actions by ledger ID when one is required. End with NOT VERIFIED and the clock line per CORE.
 
 ## Owner ledger
 
@@ -61,6 +61,10 @@ approvals — lives in **one** file per repository, the `owner_ledger` named in
 with a stable id and a status. Reports, milestones and other documents cite
 the row id; they do not restate its status. Two places that both say what the
 user still has to do will disagree within a week.
+
+Automation cost approvals follow `.ai/HARNESS.md` § *Cost-bearing automation*.
+Ask for any required decision directly. These approvals need no ledger row
+or ID. Other owner tasks, including making a payment, keep their ledger entries.
 
 ## Requirements checklist
 

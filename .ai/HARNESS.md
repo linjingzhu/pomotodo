@@ -1,8 +1,8 @@
 ---
 doc_id: ai-harness
-version: 1.5.0
+version: 1.6.0
 canonical_path: .ai/HARNESS.md
-updated: 2026-12-29
+updated: 2026-12-31
 ---
 
 # Operating Harness
@@ -193,10 +193,18 @@ alongside the ownership and verification it already carries
 
 ## Cost-bearing automation
 
-Hosted automation is an external capability with a billing surface. Before a
-run enables or invokes it, identify the provider, billing unit, expected upper
-bound, owner approval, and expiry in the owner ledger. If any is unknown, do
-not invoke it; use local verification or a read-only inspection instead.
+Within the authorized task, enable or run free automation and usage
+covered by the current plan without asking for cost approval. This includes
+GitHub Actions and Pages when the run incurs no extra charge.
+
+Obtain the owner's approval only for a new paid subscription or additional
+charges, including overages. Reuse approval within its stated scope and
+limits. No expiry date or separate approval ledger entry is required.
+
+If extra charges are uncertain, check the plan and remaining allowance
+first. If the cost is still unclear, use local verification or read-only
+inspection and continue other authorized work. Merge, deployment and
+access permissions still apply.
 
 ## Reproducing a run
 
